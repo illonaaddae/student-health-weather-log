@@ -1,5 +1,6 @@
 package edu.atu.healthlog.studenthealthweatherlog.repositories;
 
+import edu.atu.healthlog.studenthealthweatherlog.PasswordUtils;
 import edu.atu.healthlog.studenthealthweatherlog.models.User;
 import edu.atu.healthlog.studenthealthweatherlog.repositories.UserRepository;
 import org.junit.jupiter.api.*;
@@ -238,6 +239,50 @@ public class UserRepositoryTest {
     void delete_withNegativeId_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> userRepository.delete(-1));
+    }
+
+    @Test
+    @Order(23)
+    void update_afterSignUp_keepsStoredPasswordHashed() throws SQLException {
+        String rawPassword = "Secret99!";
+        String hash = PasswordUtils.hash(rawPassword);
+        int generatedId = userRepository.save(new User(0, "kwame123", "kwame@gmail.com", hash, ""));
+
+        // Session object carrying a non-hash password value must not overwrite the stored hash.
+        User sessionUser = new User(generatedId, "kwame123", "kwame@gmail.com", rawPassword, "");
+        sessionUser.setCity("Kumasi");
+        assertTrue(userRepository.update(sessionUser));
+
+        User stored = userRepository.findById(generatedId).orElseThrow();
+        assertEquals("Kumasi", stored.getCity());
+        assertEquals(hash, stored.getPassword());
+        assertTrue(stored.getPassword().matches("^[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$"));
+        assertTrue(PasswordUtils.verify(rawPassword, stored.getPassword()));
+    }
+
+    @Test
+    @Order(24)
+    void updatePassword_withExistingUser_storesNewHash() throws SQLException {
+        int generatedId = userRepository.save(
+                new User(0, "kwame123", "kwame@gmail.com", PasswordUtils.hash("OldSecret99"), "Accra"));
+
+        assertTrue(userRepository.updatePassword(generatedId, PasswordUtils.hash("NewSecret99")));
+
+        String stored = userRepository.findById(generatedId).orElseThrow().getPassword();
+        assertTrue(PasswordUtils.verify("NewSecret99", stored));
+        assertFalse(PasswordUtils.verify("OldSecret99", stored));
+    }
+
+    @Test
+    @Order(25)
+    void updatePassword_withNonExistentUser_returnsFalse() throws SQLException {
+        assertFalse(userRepository.updatePassword(999, PasswordUtils.hash("Secret99")));
+    }
+
+    @Test
+    @Order(26)
+    void updatePassword_withBlankHash_throwsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> userRepository.updatePassword(1, " "));
     }
 
     @AfterEach

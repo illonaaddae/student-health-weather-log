@@ -12,17 +12,20 @@
 
 ```bash
 cd /Users/illona/Desktop/BeTech/Java/projects/student-health-weather-log
+cp .env.example .env   # first run only; then set your own passwords in .env
 docker compose up -d
 docker compose ps
 ```
 
-Expected DB config (already used by app):
+DB config (read by the app from environment variables or `.env`):
 
-- host: `localhost`
+- host: `localhost` (MySQL is bound to `127.0.0.1` only)
 - port: `3307`
 - database: `healthlog_db`
-- user: `root`
-- password: `root`
+- user: `MYSQL_USER` from `.env` (dedicated non-root user)
+- password: `MYSQL_PASSWORD` from `.env`
+
+`.env` is git-ignored; never commit it.
 
 ## 3) Run the app
 

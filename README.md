@@ -22,21 +22,28 @@ Desktop JavaFX app for students to track daily wellness metrics and relate them 
 ```bash
 open -a Docker
 cd /Users/illona/Desktop/BeTech/Java/projects/student-health-weather-log
+cp .env.example .env   # first run only; then set your own passwords in .env
 docker compose up -d
 docker compose ps
 docker compose logs db --tail=50 | cat
 ./mvnw clean javafx:run
 ```
 
-## Database defaults used by the app
+## Database configuration
 
-- Host: `localhost`
-- Port: `3307`
-- DB: `healthlog_db`
-- User: `root`
-- Password: `root`
+Credentials are never committed. Copy the template and set your own passwords:
 
-These match `docker-compose.yml` and `DatabaseConnection`.
+```bash
+cp .env.example .env
+# edit .env: MYSQL_ROOT_PASSWORD, MYSQL_USER, MYSQL_PASSWORD
+```
+
+- Docker Compose reads `.env` and creates a dedicated non-root user (`MYSQL_USER`) with access only to `healthlog_db`.
+- The app (`DatabaseConnection`) reads `MYSQL_USER`, `MYSQL_PASSWORD` (and optional `MYSQL_DATABASE`, `DB_HOST`, `DB_PORT`) from environment variables, falling back to the `.env` file in the working directory.
+- MySQL is published only on `127.0.0.1:3307`, so it is not reachable from other machines on your network.
+- Defaults: host `localhost`, port `3307`, database `healthlog_db`.
+
+If you already have a `healthlog_data` volume from the old root/root setup, the new user is only created on a fresh volume. Reset it (this deletes local data) with `docker compose down -v && docker compose up -d`.
 
 ## Login details
 

@@ -114,15 +114,29 @@ public class UserRepository {
 
         String sql = """
             UPDATE users
-            SET username = ?, email = ?, password = ?, city = ?
+            SET username = ?, email = ?, city = ?
             WHERE user_id = ?
         """;
         try (PreparedStatement stmt = connection.prepareStatement(sql)){
             stmt.setString(1, user.getUsername());
             stmt.setString(2, user.getEmail());
-            stmt.setString(3, user.getPassword());
-            stmt.setString(4, user.getCity());
-            stmt.setInt(5, user.getUserId());
+            stmt.setString(3, user.getCity());
+            stmt.setInt(4, user.getUserId());
+
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        }
+    }
+
+    public boolean updatePassword(int userId, String passwordHash) throws SQLException {
+        if (userId < 1) throw new IllegalArgumentException("User's id must be positive");
+        if (passwordHash == null || passwordHash.isBlank())
+            throw new IllegalArgumentException("Password hash cannot be blank");
+
+        String sql = "UPDATE users SET password = ? WHERE user_id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)){
+            stmt.setString(1, passwordHash);
+            stmt.setInt(2, userId);
 
             int rowsAffected = stmt.executeUpdate();
             return rowsAffected > 0;
