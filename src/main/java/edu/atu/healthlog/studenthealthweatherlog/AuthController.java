@@ -154,7 +154,7 @@ public class AuthController {
             User newUser = new User(0, name, email, PasswordUtils.hash(password), "");
             int generatedId = userRepository.save(newUser);
 
-            User savedUser = new User(generatedId, name, email, password, "");
+            User savedUser = new User(generatedId, name, email, newUser.getPassword(), "");
             UserSession.login(savedUser);
             UserPreferences.setUserName(name);
             UserPreferences.setUserEmail(email);

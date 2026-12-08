@@ -377,8 +377,11 @@ public class SettingsController {
             }
 
             try {
-                user.setPassword(PasswordUtils.hash(newPw));
-                userRepository.update(user);
+                String newHash = PasswordUtils.hash(newPw);
+                if (!userRepository.updatePassword(user.getUserId(), newHash)) {
+                    throw new SQLException("User not found");
+                }
+                user.setPassword(newHash);
                 System.out.println("Password changed successfully for user: " + user.getUsername());
                 Toast.show(saveBtn, "Password changed successfully", false);
             } catch (SQLException e) {
