@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (see .env.example)}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-healthlog_db}
+      MYSQL_DATABASE: healthlog_db
       MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER in .env (see .env.example)}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env (see .env.example)}
     ports:

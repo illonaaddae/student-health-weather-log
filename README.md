@@ -39,7 +39,7 @@ cp .env.example .env
 ```
 
 - Docker Compose reads `.env` and creates a dedicated non-root user (`MYSQL_USER`) with access only to `healthlog_db`.
-- The app (`DatabaseConnection`) reads `MYSQL_USER`, `MYSQL_PASSWORD` (and optional `MYSQL_DATABASE`, `DB_HOST`, `DB_PORT`) from environment variables, falling back to the `.env` file in the working directory.
+- The app (`DatabaseConnection`) reads `MYSQL_USER`, `MYSQL_PASSWORD` (and optional `DB_HOST`, `DB_PORT`) from environment variables, falling back to the `.env` file in the working directory.
 - MySQL is published only on `127.0.0.1:3307`, so it is not reachable from other machines on your network.
 - Defaults: host `localhost`, port `3307`, database `healthlog_db`.
 

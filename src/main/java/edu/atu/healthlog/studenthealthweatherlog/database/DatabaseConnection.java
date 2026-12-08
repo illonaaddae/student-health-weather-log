@@ -19,7 +19,7 @@ public class DatabaseConnection {
     private static final Map<String, String> DOTENV = loadDotEnv(Path.of(".env"));
     private static final String BASE_URL = "jdbc:mysql://" + config("DB_HOST", "localhost") + ":"
             + config("DB_PORT", "3307") + "/";
-    private static final String DB_NAME = config("MYSQL_DATABASE", "healthlog_db");
+    private static final String DB_NAME = "healthlog_db";
     private static final String USER = config("MYSQL_USER", null);
     private static final String PASSWORD = config("MYSQL_PASSWORD", null);
 
