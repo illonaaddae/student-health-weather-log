@@ -86,6 +86,9 @@ public class DatabaseConnection {
                 if (value.length() >= 2 && (value.startsWith("\"") && value.endsWith("\"")
                         || value.startsWith("'") && value.endsWith("'"))) {
                     value = value.substring(1, value.length() - 1);
+                } else {
+                    int comment = value.indexOf(" #");
+                    if (comment >= 0) value = value.substring(0, comment).trim();
                 }
                 values.put(key, value);
             }
